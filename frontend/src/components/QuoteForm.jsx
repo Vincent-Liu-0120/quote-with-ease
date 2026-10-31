@@ -45,6 +45,13 @@ function QuoteForm({
         .trim()
     }
 
+    function normalizeWikipediaImageUrl(imageUrl) {
+      return imageUrl?.replace(
+        'https://thumb.wikimedia.org/',
+        'https://upload.wikimedia.org/'
+      )
+    }
+
     async function fetchWikipediaImage(author) {
       const lookupName = normalizeAuthorForLookup(author)
       const response = await fetch(
@@ -55,8 +62,9 @@ function QuoteForm({
 
       if (response.ok) {
         const page = await response.json()
-        const imageUrl =
+        const imageUrl = normalizeWikipediaImageUrl(
           page.thumbnail?.source || page.originalimage?.source
+        )
 
         if (imageUrl) {
           return imageUrl
@@ -89,7 +97,9 @@ function QuoteForm({
         (page) => page.original?.source || page.thumbnail?.source
       )
 
-      return imagePage?.original?.source || imagePage?.thumbnail?.source
+      return normalizeWikipediaImageUrl(
+        imagePage?.thumbnail?.source || imagePage?.original?.source
+      )
     }
 
     async function handleWikipediaImage() {

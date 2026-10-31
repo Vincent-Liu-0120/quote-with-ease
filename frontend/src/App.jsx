@@ -139,45 +139,64 @@ function App() {
   }, [])
 
   return (
-    <main className="min-h-screen bg-[#f7f0df] px-4 py-4 text-[#292722] sm:px-6 sm:py-8">
-      <div className="mx-auto max-w-5xl">
+    <main className="min-h-screen scroll-smooth bg-[#d8d1c1] px-0 py-0 text-[#26352c] sm:px-5 sm:py-6 lg:px-8 lg:py-10">
+      <div className="mx-auto max-w-6xl overflow-hidden rounded-none bg-[#f5f1e7] shadow-[0_24px_70px_rgba(34,59,45,.16)] sm:rounded-[2rem] sm:border border-[#b8c0b2]">
 
         <Navbar onAddQuote={handleAddQuote} />
 
         <Header />
 
-        <SearchBar
-          value={searchTerm}
-          onChange={setSearchTerm}
-        />
+        <section id="library" className="relative bg-[#f5f1e7] px-5 py-14 sm:px-10 sm:py-20">
+          <div className="pointer-events-none absolute right-8 top-10 hidden h-24 w-24 rounded-full border border-[#9eaa99]/50 sm:block" />
+          <div className="relative mx-auto max-w-5xl">
+            <div className="mb-10 flex flex-col gap-6 border-b border-[#bdc5b8] pb-8 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="mb-4 text-[0.62rem] uppercase tracking-[0.42em] text-[#71816f]">
+                  The collection
+                </p>
+                <h2 className="font-serif text-4xl font-normal tracking-[-0.04em] text-[#26352c] sm:text-6xl">
+                  Words worth keeping.
+                </h2>
+                <p className="mt-4 max-w-md text-sm leading-6 text-[#687366]">
+                  A growing field of passages, ideas, and quiet discoveries.
+                </p>
+              </div>
+              <p className="text-[0.62rem] uppercase tracking-[0.32em] text-[#71816f]">
+                {String(filteredQuotes.length).padStart(2, '0')} entries
+              </p>
+            </div>
 
-        <TagFilter
-          tags={availableTags}
-          selectedTag={selectedTag}
-          onSelectTag={setSelectedTag}
-        />
+            <div className="mb-8 grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+              <SearchBar value={searchTerm} onChange={setSearchTerm} />
+              <TagFilter
+                tags={availableTags}
+                selectedTag={selectedTag}
+                onSelectTag={setSelectedTag}
+              />
+            </div>
 
-        {loading && <p>Loading quotes...</p>}
-        
-        {error && (
-          <p className="text-red-600">
-            {error}
-          </p>
-        )}
+            {loading && (
+              <p className="border-y border-[#bdc5b8] py-10 text-center font-serif text-2xl text-[#687366]">
+                Gathering your library...
+              </p>
+            )}
 
-        <p className="mb-4 text-sm text-stone-500">
-          {filteredQuotes.length}{' '}
-          {filteredQuotes.length === 1 ? 'quote' : 'quotes'}
-        </p>
+            {error && (
+              <p className="border border-[#c58d7b] bg-[#f8e9df] px-5 py-4 text-sm text-[#8b493b]">
+                {error}
+              </p>
+            )}
 
-        {!loading && !error && (
-          <QuoteList
-            quotes={filteredQuotes}
-            onEdit={handleEditQuote}
-            onDelete={handleDeleteQuote}
-            onPreview={handlePreviewQuote}
-          />
-        )}
+            {!loading && !error && (
+              <QuoteList
+                quotes={filteredQuotes}
+                onEdit={handleEditQuote}
+                onDelete={handleDeleteQuote}
+                onPreview={handlePreviewQuote}
+              />
+            )}
+          </div>
+        </section>
 
       </div>
 

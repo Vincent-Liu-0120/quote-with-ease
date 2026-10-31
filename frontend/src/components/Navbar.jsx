@@ -2,31 +2,37 @@ function Navbar({
   onAddQuote,
 }) {
   return (
-    <header className="border-b border-[#d8c9a8] bg-[#fffaf0]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <header className="border-b border-[#8da995]/40 bg-[#123d2d] text-[#f3efe0]">
+      <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-6">
 
-        <div>
-          <h1 className="font-serif text-2xl">
+        <div className="flex items-center gap-4">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#cbd4c3]/50 font-serif text-lg">
+            Q
+          </span>
+          <div>
+          <h1 className="font-serif text-2xl font-normal tracking-[-0.03em]">
             Vincent's Quotes
           </h1>
 
-          <p className="text-sm text-stone-500">
-            Thoughts worth remembering
+          <p className="text-[0.58rem] uppercase tracking-[0.3em] text-[#cbd4c3]">
+            A private library
           </p>
+          </div>
         </div>
 
-        <nav className="flex w-full gap-3 sm:w-auto">
+        <nav className="flex w-full items-center gap-3 sm:w-auto">
           <button
-            className="flex-1 text-stone-600 hover:text-black sm:flex-none"
+            onClick={() => document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' })}
+            className="flex-1 text-left text-[0.68rem] uppercase tracking-[0.24em] text-[#cbd4c3] transition hover:text-white sm:flex-none"
           >
-            Quotes
+            Library
           </button>
 
           <button
             onClick={onAddQuote}
-            className="flex-1 rounded-lg bg-[#292722] px-4 py-2 text-[#fffaf0] hover:bg-[#4a463d] sm:flex-none"
+            className="flex-1 rounded-full border border-[#cbd4c3]/60 px-5 py-2.5 text-sm text-[#f3efe0] transition hover:bg-[#2b5945] sm:flex-none"
           >
-            Add Quote
+            + Add quote
           </button>
         </nav>
 

@@ -58,17 +58,40 @@ browser site data is cleared.
 
 ### API and database mode
 
-Use this mode for permanent, cross-device storage.
+Use this mode for permanent, cross-device storage. For a complete local
+environment, Compose stages MongoDB, the Express API, and an Nginx-served
+frontend together:
 
-#### 2. Start MongoDB
+```bash
+docker compose up --build
+```
 
-The easiest local option is Docker:
+Open <http://localhost:5173/>. The Compose frontend is built with
+`VITE_API_URL=http://localhost:3000`, so quotes are saved through the API into
+MongoDB rather than browser local storage.
+
+Check the API with:
+
+```bash
+curl http://localhost:3000/api/health
+```
+
+Stop the stack while keeping the database volume:
+
+```bash
+docker compose down
+```
+
+To remove the local database data as well, use `docker compose down -v`.
+
+#### Manual development mode
+
+For Vite and nodemon hot reload, start MongoDB and run the API and frontend
+separately:
 
 ```bash
 docker compose up -d mongodb
 ```
-
-#### 3. Configure the backend
 
 Create `backend/.env`:
 
@@ -77,37 +100,18 @@ MONGODB_URI=mongodb://127.0.0.1:27017/quote-with-ease
 PORT=3000
 ```
 
-#### 4. Start the API
-
-```bash
-cd backend
-npm run dev
-```
-
-The API will be available at <http://localhost:3000>.
-
-Check it with:
-
-```bash
-curl http://localhost:3000/api/health
-```
-
-#### 5. Connect the frontend
-
-In a second terminal:
-
-```bash
-cd frontend
-npm run dev
-```
-
-Open the URL printed by Vite, normally
-<http://localhost:5173/>.
-
-To connect the frontend to the API, create `frontend/.env.local`:
+Create `frontend/.env.local`:
 
 ```env
 VITE_API_URL=http://localhost:3000
+```
+
+Then run `npm run dev` in both `backend/` and `frontend/`.
+
+The API is available at <http://localhost:3000>.
+
+```bash
+curl http://localhost:3000/api/health
 ```
 
 ## Permanent web storage

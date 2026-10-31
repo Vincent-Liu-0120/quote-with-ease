@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 const CANVAS_WIDTH = 1080
 const CANVAS_HEIGHT = 1920
 const HORIZONTAL_PADDING = 96
-const ATTRIBUTION_TOP = 1280
+const ATTRIBUTION_TOP = 1180
 const MIN_QUOTE_FONT_SIZE = 12
 
 const DEFAULT_STYLE = {
@@ -220,13 +220,24 @@ function drawCenteredReferenceRows(context, rows, y, maxWidth, lineHeight) {
 
   lines.forEach((line, lineIndex) => {
     const letterSpacing = 5
+    const characters = Array.from(line)
+    const spacingCount = characters.reduce(
+      (count, character, index) =>
+        count +
+        (character !== ' ' && characters[index + 1] !== ' ' ? 1 : 0),
+      0
+    )
     const lineWidth =
-      context.measureText(line).width + (line.length - 1) * letterSpacing
+      context.measureText(line).width + spacingCount * letterSpacing
     let letterX = CANVAS_WIDTH / 2 - lineWidth / 2
 
-    Array.from(line).forEach((letter) => {
+    characters.forEach((letter, index) => {
       context.fillText(letter, letterX, y + lineIndex * lineHeight)
-      letterX += context.measureText(letter).width + letterSpacing
+      const addSpacing =
+        letter !== ' ' && characters[index + 1] !== ' '
+      letterX +=
+        context.measureText(letter).width +
+        (addSpacing ? letterSpacing : 0)
     })
   })
 }
