@@ -9,7 +9,7 @@ const MIN_QUOTE_FONT_SIZE = 12
 const DEFAULT_STYLE = {
   quoteAlignment: 'left',
   quoteVerticalPosition: 37,
-  fontFamily: 'Georgia',
+  fontFamily: 'Bodoni Moda',
   quoteSize: 58,
   authorSize: 40,
   referenceSize: 28,
@@ -17,7 +17,10 @@ const DEFAULT_STYLE = {
   veilOpacity: 84,
 }
 
+const REFERENCE_TRACKING_EM = 0.16
+
 const FONT_SUGGESTIONS = [
+  'Bodoni Moda',
   'Georgia',
   'Times New Roman',
   'Arial',
@@ -33,7 +36,14 @@ function getFontStack(fontFamily) {
   const safeFontFamily = String(fontFamily || '')
     .trim()
     .replaceAll('"', '')
-  return `"${safeFontFamily || 'Georgia'}", Georgia, serif`
+  const families = [safeFontFamily || 'Georgia']
+
+  // The self-hosted variable font is registered under a different name.
+  if (safeFontFamily.toLowerCase() === 'bodoni moda') {
+    families.push('Bodoni Moda Variable')
+  }
+
+  return `${families.map((family) => `"${family}"`).join(', ')}, Georgia, serif`
 }
 
 function toRgba(hex, opacity) {
@@ -193,7 +203,17 @@ function drawLines(context, lines, x, startY, lineHeight) {
   })
 }
 
-function drawCenteredReferenceRows(context, rows, y, maxWidth, lineHeight) {
+function measureTracked(context, text, tracking) {
+  const characters = Array.from(text)
+  const glyphWidth = characters.reduce(
+    (total, character) => total + context.measureText(character).width,
+    0
+  )
+
+  return glyphWidth + Math.max(characters.length - 1, 0) * tracking
+}
+
+function drawCenteredReferenceRows(context, rows, y, maxWidth, lineHeight, tracking) {
   const lines = rows.flatMap((row) => {
     const words = row.toUpperCase().split(/\s+/)
     const wrappedRows = []
@@ -201,9 +221,8 @@ function drawCenteredReferenceRows(context, rows, y, maxWidth, lineHeight) {
 
     words.forEach((word) => {
       const nextRow = currentRow ? `${currentRow} ${word}` : word
-      const spacingWidth = Math.max(nextRow.length - 1, 0) * 5
 
-      if (context.measureText(nextRow).width + spacingWidth > maxWidth && currentRow) {
+      if (measureTracked(context, nextRow, tracking) > maxWidth && currentRow) {
         wrappedRows.push(currentRow)
         currentRow = word
       } else {
@@ -218,28 +237,20 @@ function drawCenteredReferenceRows(context, rows, y, maxWidth, lineHeight) {
     return wrappedRows
   })
 
-  lines.forEach((line, lineIndex) => {
-    const letterSpacing = 5
-    const characters = Array.from(line)
-    const spacingCount = characters.reduce(
-      (count, character, index) =>
-        count +
-        (character !== ' ' && characters[index + 1] !== ' ' ? 1 : 0),
-      0
-    )
-    const lineWidth =
-      context.measureText(line).width + spacingCount * letterSpacing
-    let letterX = CANVAS_WIDTH / 2 - lineWidth / 2
+  const previousAlignment = context.textAlign
+  context.textAlign = 'left'
 
-    characters.forEach((letter, index) => {
+  lines.forEach((line, lineIndex) => {
+    let letterX = CANVAS_WIDTH / 2 - measureTracked(context, line, tracking) / 2
+
+    // Tracking applies after every glyph, including spaces, like CSS letter-spacing.
+    Array.from(line).forEach((letter) => {
       context.fillText(letter, letterX, y + lineIndex * lineHeight)
-      const addSpacing =
-        letter !== ' ' && characters[index + 1] !== ' '
-      letterX +=
-        context.measureText(letter).width +
-        (addSpacing ? letterSpacing : 0)
+      letterX += context.measureText(letter).width + tracking
     })
   })
+
+  context.textAlign = previousAlignment
 }
 
 async function createQuoteImage(quote, style) {
@@ -315,7 +326,8 @@ async function createQuoteImage(quote, style) {
       referenceLines,
       1385,
       maxWidth,
-      Math.round(style.referenceSize * 1.5)
+      Math.round(style.referenceSize * 1.5),
+      style.referenceSize * REFERENCE_TRACKING_EM
     )
   }
 
