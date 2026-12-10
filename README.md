@@ -15,6 +15,11 @@ Express API when permanent, cross-device storage is configured.
 - Read quotes in a full-screen reading view.
 - Save a quote as a vertical image or share it through the browser share sheet.
 - Use the GitHub Pages frontend without configuring a database.
+- Study vocabulary for reading Nietzsche and Dostoevsky in the Lexicon
+  (`#lexicon`): a full-screen, scroll-to-advance study feed built for phones,
+  multiple-choice quizzes, a searchable word library with pronunciation,
+  spaced-repetition review (now → 1 → 3 → 7 → 14 → 30 days), and progress
+  export/import. Lexicon progress is stored in browser local storage.
 
 ## Project structure
 

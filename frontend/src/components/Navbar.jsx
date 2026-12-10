@@ -1,4 +1,11 @@
+const NAV_ITEMS = [
+  { id: 'library', label: 'Library' },
+  { id: 'lexicon', label: 'Lexicon' },
+]
+
 function Navbar({
+  view,
+  onNavigate,
   onAddQuote,
 }) {
   return (
@@ -21,12 +28,19 @@ function Navbar({
         </div>
 
         <nav className="flex w-full items-center gap-3 sm:w-auto">
-          <button
-            onClick={() => document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' })}
-            className="flex-1 text-left text-[0.68rem] uppercase tracking-[0.24em] text-[#cbd4c3] transition hover:text-white sm:flex-none"
-          >
-            Library
-          </button>
+          {NAV_ITEMS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onNavigate(id)}
+              aria-current={view === id ? 'page' : undefined}
+              className={`flex-1 text-left text-[0.68rem] uppercase tracking-[0.24em] transition hover:text-white sm:flex-none ${
+                view === id ? 'text-white underline decoration-[#cbd4c3]/60 underline-offset-8' : 'text-[#cbd4c3]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
 
           <button
             onClick={onAddQuote}

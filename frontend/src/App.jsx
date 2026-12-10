@@ -10,6 +10,11 @@ import Navbar from './components/Navbar'
 import SearchBar from './components/SearchBar'
 import TagFilter from './components/TagFilter'
 import ReadingView from './components/ReadingView'
+import Lexicon from './components/lexicon/Lexicon'
+
+function getViewFromHash() {
+  return window.location.hash === '#lexicon' ? 'lexicon' : 'library'
+}
 
 function App() {
 
@@ -21,6 +26,31 @@ function App() {
   const [selectedTag, setSelectedTag] = useState(null)
   const [selectedQuoteIndex, setSelectedQuoteIndex] = useState(null)
   const [showForm, setShowForm] = useState(false)
+  const [view, setView] = useState(getViewFromHash)
+
+  useEffect(() => {
+    function handleHashChange() {
+      setView(getViewFromHash())
+    }
+
+    window.addEventListener('hashchange', handleHashChange)
+    window.addEventListener('popstate', handleHashChange)
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange)
+      window.removeEventListener('popstate', handleHashChange)
+    }
+  }, [])
+
+  function handleNavigate(target) {
+    // The hash keeps the Lexicon bookmarkable and the back button working.
+    if (window.location.hash !== `#${target}`) {
+      window.history.pushState(null, '', `#${target}`)
+    }
+    setView(target)
+    window.requestAnimationFrame(() => {
+      document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' })
+    })
+  }
 
   function handleQuoteCreated(newQuote) {
     // Add the newly created quote to the beginning of the current quote list.
@@ -142,8 +172,16 @@ function App() {
     <main className="min-h-screen scroll-smooth bg-[#d8d1c1] px-0 py-0 text-[#26352c] sm:px-5 sm:py-6 lg:px-8 lg:py-10">
       <div className="mx-auto max-w-6xl overflow-hidden rounded-none bg-[#f5f1e7] shadow-[0_24px_70px_rgba(34,59,45,.16)] sm:rounded-[2rem] sm:border border-[#b8c0b2]">
 
-        <Navbar onAddQuote={handleAddQuote} />
+        <Navbar
+          view={view}
+          onNavigate={handleNavigate}
+          onAddQuote={handleAddQuote}
+        />
 
+        {view === 'lexicon' ? (
+          <Lexicon />
+        ) : (
+        <>
         <Header />
 
         <section id="library" className="relative bg-[#f5f1e7] px-5 py-14 sm:px-10 sm:py-20">
@@ -197,6 +235,8 @@ function App() {
             )}
           </div>
         </section>
+        </>
+        )}
 
       </div>
 
