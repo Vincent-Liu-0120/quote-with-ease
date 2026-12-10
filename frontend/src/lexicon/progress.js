@@ -137,3 +137,12 @@ export function shuffle(items) {
   }
   return copy
 }
+
+// Matches the word and its listed forms inside a passage.
+export function wordPattern(word, { headwordOnly = false } = {}) {
+  const terms = headwordOnly ? [word.word] : [word.word, ...word.forms]
+  const escaped = terms
+    .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .sort((first, second) => second.length - first.length)
+  return new RegExp(`(?<![A-Za-z-])(${escaped.join('|')})(?![A-Za-z])`, 'gi')
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { LEXICON_CATEGORIES } from '../../data/lexicon'
 import { canSpeak, speak } from '../../lexicon/progress'
+import Passages from './Passages'
 
 const categoryLabels = Object.fromEntries(
   LEXICON_CATEGORIES.map(({ id, label }) => [id, label])
@@ -27,9 +28,9 @@ export function SpeakButton({ word, className = '' }) {
   )
 }
 
-function StudyCard({ word, revealed, rating, onReveal, onRate }) {
+function StudyCard({ word, book, revealed, rating, onReveal, onRate }) {
   return (
-    <section className="relative flex h-full snap-start snap-always flex-col px-6 pb-8 pt-20 sm:px-10">
+    <section className="relative flex min-h-full snap-start snap-always flex-col px-6 pb-8 pt-20 sm:px-10">
       <button
         type="button"
         onClick={onReveal}
@@ -61,14 +62,7 @@ function StudyCard({ word, revealed, rating, onReveal, onRate }) {
                 </p>
               </div>
             )}
-            <div>
-              <p className="mb-2 text-[0.58rem] uppercase tracking-[0.32em] text-[#9fb39f]">
-                In context
-              </p>
-              <p className="font-serif text-lg italic leading-relaxed text-[#e4e8dc]">
-                {word.example}
-              </p>
-            </div>
+            <Passages word={word} book={book} tone="dark" />
           </div>
         ) : (
           <p className="mt-12 text-[0.62rem] uppercase tracking-[0.32em] text-[#9fb39f]">
@@ -110,7 +104,7 @@ function StudyCard({ word, revealed, rating, onReveal, onRate }) {
   )
 }
 
-function StudyFeed({ title, words, onRecord, onClose }) {
+function StudyFeed({ title, words, book = null, onRecord, onClose }) {
   const scrollerRef = useRef(null)
   const [current, setCurrent] = useState(0)
   const [revealed, setRevealed] = useState(() => new Set())
@@ -122,7 +116,9 @@ function StudyFeed({ title, words, onRecord, onClose }) {
   function scrollToCard(index) {
     const scroller = scrollerRef.current
     if (!scroller) return
-    scroller.scrollTo({ top: index * scroller.clientHeight, behavior: 'smooth' })
+    // Cards can be taller than the screen, so use each card's real position.
+    const card = scroller.children[index]
+    if (card) scroller.scrollTo({ top: card.offsetTop, behavior: 'smooth' })
   }
 
   function reveal(id) {
@@ -167,8 +163,13 @@ function StudyFeed({ title, words, onRecord, onClose }) {
   })
 
   function handleScroll(event) {
-    const { scrollTop, clientHeight } = event.currentTarget
-    setCurrent(Math.round(scrollTop / Math.max(clientHeight, 1)))
+    const { scrollTop, clientHeight, children } = event.currentTarget
+    const middle = scrollTop + clientHeight / 2
+    let index = 0
+    while (index + 1 < children.length && children[index + 1].offsetTop <= middle) {
+      index += 1
+    }
+    setCurrent(index)
   }
 
   const finished = current >= words.length
@@ -211,6 +212,7 @@ function StudyFeed({ title, words, onRecord, onClose }) {
           <StudyCard
             key={word.id}
             word={word}
+            book={book}
             revealed={revealed.has(word.id)}
             rating={ratings[word.id]}
             onReveal={() => reveal(word.id)}

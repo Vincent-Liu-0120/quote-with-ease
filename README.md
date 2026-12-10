@@ -15,11 +15,16 @@ Express API when permanent, cross-device storage is configured.
 - Read quotes in a full-screen reading view.
 - Save a quote as a vertical image or share it through the browser share sheet.
 - Use the GitHub Pages frontend without configuring a database.
-- Study vocabulary for reading Nietzsche and Dostoevsky in the Lexicon
-  (`#lexicon`): a full-screen, scroll-to-advance study feed built for phones,
-  multiple-choice quizzes, a searchable word library with pronunciation,
-  spaced-repetition review (now → 1 → 3 → 7 → 14 → 30 days), and progress
-  export/import. Lexicon progress is stored in browser local storage.
+- Study vocabulary from Nietzsche's *Human, All Too Human* and Dostoevsky's
+  *The Brothers Karamazov* in the Lexicon (`#lexicon`): 120 words that recur
+  in the books, each with how often it appears and a real passage with its
+  aphorism (§) or Book/chapter location. Includes a full-screen,
+  scroll-to-advance study feed built for phones, quizzes (including filling
+  the word into a real passage), a searchable word library with
+  pronunciation, book and category filters, spaced-repetition review
+  (now → 1 → 3 → 7 → 14 → 30 days), and progress export/import. Passages come
+  from the public-domain Zimmern/Cohn and Garnett translations; Lexicon
+  progress is stored in browser local storage.
 
 ## Project structure
 

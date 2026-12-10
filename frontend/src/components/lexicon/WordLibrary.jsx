@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { formatNextReview, getWordStatus } from '../../lexicon/progress'
+import Passages from './Passages'
 import { SpeakButton } from './StudyFeed'
 
 const statusStyles = {
@@ -10,12 +11,12 @@ const statusStyles = {
   mastered: ['Mastered', 'bg-[#26352c] text-[#f3efe0]'],
 }
 
-function WordLibrary({ words, progress, onRecord }) {
+function WordLibrary({ words, book, progress, onRecord }) {
   const [search, setSearch] = useState('')
   const term = search.trim().toLowerCase()
   const results = term
     ? words.filter((word) =>
-        [word.word, word.definition, word.example, ...word.forms]
+        [word.word, word.definition, ...word.forms, ...word.sources.map((source) => source.passage)]
           .join(' ')
           .toLowerCase()
           .includes(term)
@@ -32,7 +33,7 @@ function WordLibrary({ words, progress, onRecord }) {
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search words, definitions, or examples..."
+          placeholder="Search words, definitions, or passages..."
           className="w-full rounded-full border border-[#bdc5b8] bg-[#ebe7dc] py-4 pl-11 pr-5 text-sm text-[#26352c] outline-none transition placeholder:text-[#899487] focus:border-[#52705d] focus:bg-white"
         />
       </div>
@@ -70,9 +71,9 @@ function WordLibrary({ words, progress, onRecord }) {
                   {[word.word, ...word.forms].join(' · ')}
                 </p>
               )}
-              <p className="mb-6 mt-4 border-l-2 border-[#8da995] pl-4 font-serif italic leading-relaxed text-[#52705d]">
-                {word.example}
-              </p>
+              <div className="mb-6 mt-5">
+                <Passages word={word} book={book} />
+              </div>
 
               <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-[#e0ded4] pt-4">
                 <span className={`rounded-full px-3 py-1 text-[0.62rem] uppercase tracking-[0.16em] ${statusClass}`}>

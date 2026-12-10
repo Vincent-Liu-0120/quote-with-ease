@@ -1,10 +1,27 @@
 import { useState } from 'react'
 import { LEXICON_WORDS } from '../../data/lexicon'
-import { isDue, shuffle } from '../../lexicon/progress'
+import Passages from './Passages'
+import { isDue, shuffle, wordPattern } from '../../lexicon/progress'
 
 const QUESTION_COUNT = 10
 
-function buildQuiz(words, progress) {
+const QUESTION_TYPES = ['passage', 'word', 'definition']
+
+function blankPassage(answer, book) {
+  const source = answer.sources.find(
+    (item) =>
+      (book === null || item.book === book) &&
+      wordPattern(answer, { headwordOnly: true }).test(item.passage)
+  )
+  if (!source) return null
+
+  return {
+    ...source,
+    passage: source.passage.replace(wordPattern(answer), '_____'),
+  }
+}
+
+function buildQuiz(words, progress, book) {
   // Prefer words that are due, then fill with the rest.
   const due = shuffle(words.filter((word) => isDue(progress[word.id])))
   const later = shuffle(words.filter((word) => !isDue(progress[word.id])))
@@ -15,18 +32,22 @@ function buildQuiz(words, progress) {
     const distractors = shuffle(
       pool.filter((word) => word.id !== answer.id)
     ).slice(0, 3)
+    let type = QUESTION_TYPES[index % QUESTION_TYPES.length]
+    const blank = type === 'passage' ? blankPassage(answer, book) : null
+    if (type === 'passage' && !blank) type = 'word'
 
     return {
       answer,
-      // Alternate between "which word means…" and "what does … mean".
-      askWord: index % 2 === 0,
+      // passage: fill the blank · word: which word means… · definition: what does … mean
+      type,
+      blank,
       options: shuffle([answer, ...distractors]),
     }
   })
 }
 
-function QuizRound({ words, progress, onRecord, onRestart }) {
-  const [questions] = useState(() => buildQuiz(words, progress))
+function QuizRound({ words, book, progress, onRecord, onRestart }) {
+  const [questions] = useState(() => buildQuiz(words, progress, book))
   const [index, setIndex] = useState(0)
   const [choice, setChoice] = useState(null)
   const [score, setScore] = useState(0)
@@ -78,7 +99,19 @@ function QuizRound({ words, progress, onRecord, onRestart }) {
         <span>Score {score}</span>
       </div>
 
-      {question.askWord ? (
+      {question.type === 'passage' && (
+        <>
+          <p className="mb-3 text-[0.6rem] uppercase tracking-[0.32em] text-[#71816f]">
+            Which word completes the passage
+          </p>
+          <blockquote className="border-l-2 border-[#8da995] pl-4 font-serif text-xl italic leading-relaxed text-[#26352c] sm:text-2xl">
+            {question.blank.passage}
+          </blockquote>
+          <p className="mt-3 text-xs text-[#899487]">{question.blank.ref}</p>
+        </>
+      )}
+
+      {question.type === 'word' && (
         <>
           <p className="mb-3 text-[0.6rem] uppercase tracking-[0.32em] text-[#71816f]">
             Which word means
@@ -87,7 +120,9 @@ function QuizRound({ words, progress, onRecord, onRestart }) {
             {question.answer.definition}
           </p>
         </>
-      ) : (
+      )}
+
+      {question.type === 'definition' && (
         <>
           <p className="mb-3 text-[0.6rem] uppercase tracking-[0.32em] text-[#71816f]">
             What does this mean
@@ -118,7 +153,7 @@ function QuizRound({ words, progress, onRecord, onRestart }) {
               disabled={answered}
               className={`rounded-2xl border px-5 py-4 text-left transition ${tone}`}
             >
-              {question.askWord ? (
+              {question.type !== 'definition' ? (
                 <span className="font-serif text-xl">{option.word}</span>
               ) : (
                 <span className="text-sm leading-6">{option.definition}</span>
@@ -130,9 +165,11 @@ function QuizRound({ words, progress, onRecord, onRestart }) {
 
       {answered && (
         <div className="mt-8 border-t border-[#e0ded4] pt-6">
-          <p className="font-serif text-lg italic leading-relaxed text-[#52705d]">
-            {question.answer.example}
+          <p className="mb-4 font-serif text-2xl text-[#26352c]">
+            {question.answer.word}
+            <span className="ml-2 text-base italic text-[#687366]">{question.answer.definition}</span>
           </p>
+          <Passages word={question.answer} book={book} />
           <button
             type="button"
             onClick={next}
@@ -146,7 +183,7 @@ function QuizRound({ words, progress, onRecord, onRestart }) {
   )
 }
 
-function LexiconQuiz({ words, progress, onRecord }) {
+function LexiconQuiz({ words, book, progress, onRecord }) {
   const [round, setRound] = useState(0)
 
   if (words.length === 0) {
@@ -157,6 +194,7 @@ function LexiconQuiz({ words, progress, onRecord }) {
     <QuizRound
       key={round}
       words={words}
+      book={book}
       progress={progress}
       onRecord={onRecord}
       onRestart={() => setRound((value) => value + 1)}
